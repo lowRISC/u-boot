@@ -10,6 +10,14 @@
     compatible = "lowrisc,mocha";
     model = "lowrisc,mocha";
 
+    aliases {
+        serial0 = &uart0;
+    };
+
+   chosen {
+        stdout-path = "serial0:115200n8";
+    };
+
     memory@80000000 {
         device_type = "memory";
         reg = <0x0 0x80000000 0x0 0x3f800000>; // (1 GiB - 8 MiB)
@@ -31,7 +39,7 @@
             riscv,isa-extensions = "y", "m", "a", "c", "f", "d",
                              "zifencei", "zicsr",
                              "zyhybrid", "svyrg", "zylg";
-      tlb-split;
+            tlb-split;
 
             cpu0intc: interrupt-controller {
                 interrupt-controller;
@@ -57,12 +65,16 @@
             compatible = "lowrisc,opentitan-gpio-v1";
             reg = <0x0 0x40000000 0x0 0x48>;
             gpio-controller;
+            #gpio-cells = <2>;
             ngpios = <32>;
         };
 
-        serial@41000000 {
-            compatible = "lowrisc,opentitan-uart-v2,lowrisc-fake";
-            reg = <0x0 0x41000000 0x0 0x30>;
+        uart0: serial@41000000 {
+            compatible = "ns16550a";
+            reg = <0x0 0x41000000 0x0 0x20>;
+            clock-frequency = <50000000>;
+            reg-shift = <2>;
+            reg-io-width = <4>;
             interrupts-extended = <&plic 8>; // UART is PLIC interrupt source 8
         };
 
